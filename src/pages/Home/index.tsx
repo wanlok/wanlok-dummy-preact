@@ -6,28 +6,28 @@ import { computed, signal } from "@preact/signals";
 // A signal is a box holding a value. Read and write it with `.value`.
 
 // --- useState version: the whole component function re-runs on every click.
-function CounterState() {
+const CounterState = () => {
   const [count, setCount] = useState(0);
   console.log("CounterState rendered");
   return <button onClick={() => setCount(count + 1)}>useState: {count}</button>;
-}
+};
 
 // --- signal version.
 // The signal lives outside the component, so it is shared by anyone who imports it.
 const count = signal(0);
 
-function CounterSignal() {
+const CounterSignal = () => {
   // Logs once. Clicking changes the text, but this function does not run again.
   console.log("CounterSignal rendered");
   return <button onClick={() => count.value++}>signal: {count}</button>;
-}
+};
 
 // --- plain JS version: a normal variable, and we update the DOM by hand.
 // Preact knows nothing about this edit, and every place that shows the value
 // would need its own update line.
 let jsCount = 0;
 
-function CounterJS() {
+const CounterJS = () => {
   console.log("CounterJS rendered");
   return (
     <button
@@ -41,7 +41,7 @@ function CounterJS() {
       js: {jsCount}
     </button>
   );
-}
+};
 
 // Step 2: computed
 //
@@ -49,7 +49,7 @@ function CounterJS() {
 // Reading `n.value` inside it subscribes it to `n`, so there is no dependency array.
 
 // --- useState version: `doubled` is recalculated on every render.
-function DoubledState() {
+const DoubledState = () => {
   const [n, setN] = useState(1);
   const doubled = n * 2;
   console.log("DoubledState rendered");
@@ -58,7 +58,7 @@ function DoubledState() {
       useState: {n} x 2 = {doubled}
     </button>
   );
-}
+};
 
 // --- computed version.
 const n = signal(1);
@@ -68,16 +68,16 @@ const doubled = computed(() => {
   return n.value * 2;
 });
 
-function DoubledSignal() {
+const DoubledSignal = () => {
   console.log("DoubledSignal rendered");
   return (
     <button onClick={() => n.value++}>
       signal: {n} x 2 = {doubled}
     </button>
   );
-}
+};
 
-export function Home() {
+export const Home = () => {
   return (
     <div>
       <div>
@@ -91,4 +91,4 @@ export function Home() {
       </div>
     </div>
   );
-}
+};
