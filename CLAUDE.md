@@ -18,6 +18,11 @@ This repo exists to learn Preact, especially the Signals pattern (`@preact/signa
 
 Before finishing a change, run typecheck, lint, format and build.
 
+# Coding style
+
+- Use arrow functions, not the `function` keyword: `export const Home = () => { ... };`, not `export function Home() { ... }`.
+- This applies to components, helpers and callbacks alike.
+
 # Conventions
 
 - Pin exact dependency versions: no `^` or `~`. Install with `--save-exact`.
