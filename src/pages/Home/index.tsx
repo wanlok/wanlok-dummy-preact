@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { computed, effect, signal } from "@preact/signals";
+import { computed, effect, signal, useComputed, useSignal, useSignalEffect, type Signal } from "@preact/signals";
 
 // Step 1: signal
 //
@@ -92,7 +92,8 @@ const EffectState = () => {
   return <button onClick={() => setM(m + 1)}>useState + useEffect: {m}</button>;
 };
 
-// --- effect version: reading `m.value` subscribes the effect, so no array.
+// --- effect version: reading `m.value` and `count.value` subscribes the effect
+// to both signals, so no array. Changing either one re-runs it.
 const m = signal(1);
 effect(() => {
   console.log("effect: m is", m.value);
@@ -101,6 +102,34 @@ effect(() => {
 
 const EffectSignal = () => {
   return <button onClick={() => m.value++}>signal + effect: {m}</button>;
+};
+
+// Step 4: signals inside a component
+//
+// So far every signal was module-level, so it is shared by the whole app. For state
+// that belongs to one component instance, use the hook versions. Each instance gets
+// its own signal, and `useSignalEffect` stops itself when the component unmounts.
+//   signal -> useSignal, computed -> useComputed, effect -> useSignalEffect
+
+// Writes go through a helper because the Oxlint immutability rule flags `.value++`
+// on a value returned from a hook. Module-level signals don't hit this.
+const increment = (s: Signal<number>) => {
+  s.value++;
+};
+
+const LocalCounter = ({ label }: { label: string }) => {
+  const local = useSignal(0);
+  const doubled = useComputed(() => local.value * 2);
+  useSignalEffect(() => {
+    console.log(label, "local is", local.value);
+    console.log("global count is", count.value);
+  });
+  console.log(label, "rendered");
+  return (
+    <button onClick={() => increment(local)}>
+      {label}: {local} x 2 = {doubled}
+    </button>
+  );
 };
 
 export const Home = () => {
@@ -118,6 +147,10 @@ export const Home = () => {
       <div>
         <EffectState />
         <EffectSignal />
+      </div>
+      <div>
+        <LocalCounter label="A" />
+        <LocalCounter label="B" />
       </div>
     </div>
   );
