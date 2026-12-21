@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { computed, effect, signal, useComputed, useSignal, useSignalEffect, type Signal } from "@preact/signals";
+import { batch, computed, effect, signal, useComputed, useSignal, useSignalEffect, type Signal } from "@preact/signals";
 
 // Step 1: signal
 //
@@ -132,6 +132,57 @@ const LocalCounter = ({ label }: { label: string }) => {
   );
 };
 
+// Step 5: batch
+//
+// Outside a batch, every write to a signal notifies its subscribers straight away.
+// Changing two signals in a row therefore runs an effect twice, and the first run
+// sees a half-updated state. `batch` holds the notifications until the function ends.
+// (`useState` setters are already batched for you, so there is no `useState` version.)
+
+const first = signal("Ada");
+const last = signal("Lovelace");
+const fullName = computed(() => `${first.value} ${last.value}`);
+effect(() => {
+  console.log("fullName:", fullName.value);
+});
+
+const toggleFirst = () => {
+  first.value = first.value === "Ada" ? "Grace" : "Ada";
+};
+const toggleLast = () => {
+  last.value = last.value === "Lovelace" ? "Hopper" : "Lovelace";
+};
+
+const NameUnbatched = () => {
+  // Effect runs twice per click: "Grace Lovelace", then "Grace Hopper".
+  return (
+    <button
+      onClick={() => {
+        toggleFirst();
+        toggleLast();
+      }}
+    >
+      no batch: {fullName}
+    </button>
+  );
+};
+
+const NameBatched = () => {
+  // Effect runs once per click, and only ever sees the finished name.
+  return (
+    <button
+      onClick={() =>
+        batch(() => {
+          toggleFirst();
+          toggleLast();
+        })
+      }
+    >
+      batch: {fullName}
+    </button>
+  );
+};
+
 export const Home = () => {
   return (
     <div>
@@ -151,6 +202,10 @@ export const Home = () => {
       <div>
         <LocalCounter label="A" />
         <LocalCounter label="B" />
+      </div>
+      <div>
+        <NameUnbatched />
+        <NameBatched />
       </div>
     </div>
   );
