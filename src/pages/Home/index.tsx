@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { signal } from "@preact/signals";
+import { computed, signal } from "@preact/signals";
 
 // Step 1: signal
 //
@@ -43,12 +43,52 @@ function CounterJS() {
   );
 }
 
+// Step 2: computed
+//
+// A computed is a read-only signal whose value is derived from other signals.
+// Reading `n.value` inside it subscribes it to `n`, so there is no dependency array.
+
+// --- useState version: `doubled` is recalculated on every render.
+function DoubledState() {
+  const [n, setN] = useState(1);
+  const doubled = n * 2;
+  console.log("DoubledState rendered");
+  return (
+    <button onClick={() => setN(n + 1)}>
+      useState: {n} x 2 = {doubled}
+    </button>
+  );
+}
+
+// --- computed version.
+const n = signal(1);
+const doubled = computed(() => {
+  // Runs only when `n` changed AND someone reads `doubled`, never once per read.
+  console.log("doubled computed");
+  return n.value * 2;
+});
+
+function DoubledSignal() {
+  console.log("DoubledSignal rendered");
+  return (
+    <button onClick={() => n.value++}>
+      signal: {n} x 2 = {doubled}
+    </button>
+  );
+}
+
 export function Home() {
   return (
     <div>
-      <CounterState />
-      <CounterSignal />
-      <CounterJS />
+      <div>
+        <CounterState />
+        <CounterSignal />
+        <CounterJS />
+      </div>
+      <div>
+        <DoubledState />
+        <DoubledSignal />
+      </div>
     </div>
   );
 }
