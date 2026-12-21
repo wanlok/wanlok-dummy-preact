@@ -1,5 +1,5 @@
-import { useState } from "preact/hooks";
-import { computed, signal } from "@preact/signals";
+import { useEffect, useState } from "preact/hooks";
+import { computed, effect, signal } from "@preact/signals";
 
 // Step 1: signal
 //
@@ -77,6 +77,32 @@ const DoubledSignal = () => {
   );
 };
 
+// Step 3: effect
+//
+// An effect is a function that runs once right away, then again whenever a signal
+// it read changes. Use it for side effects (logging, fetching, document.title).
+// `computed` makes a value; `effect` does something.
+
+// --- useState + useEffect version: the dependency array `[m]` is written by hand.
+const EffectState = () => {
+  const [m, setM] = useState(1);
+  useEffect(() => {
+    console.log("useEffect: m is", m);
+  }, [m]);
+  return <button onClick={() => setM(m + 1)}>useState + useEffect: {m}</button>;
+};
+
+// --- effect version: reading `m.value` subscribes the effect, so no array.
+const m = signal(1);
+effect(() => {
+  console.log("effect: m is", m.value);
+  console.log("count is", count.value);
+});
+
+const EffectSignal = () => {
+  return <button onClick={() => m.value++}>signal + effect: {m}</button>;
+};
+
 export const Home = () => {
   return (
     <div>
@@ -88,6 +114,10 @@ export const Home = () => {
       <div>
         <DoubledState />
         <DoubledSignal />
+      </div>
+      <div>
+        <EffectState />
+        <EffectSignal />
       </div>
     </div>
   );
