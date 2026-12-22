@@ -1,5 +1,15 @@
 import { useEffect, useState } from "preact/hooks";
-import { batch, computed, effect, signal, useComputed, useSignal, useSignalEffect, type Signal } from "@preact/signals";
+import {
+  batch,
+  computed,
+  effect,
+  signal,
+  useComputed,
+  useSignal,
+  useSignalEffect,
+  type Signal,
+  untracked
+} from "@preact/signals";
 
 // Step 1: signal
 //
@@ -183,6 +193,33 @@ const NameBatched = () => {
   );
 };
 
+// Step 6: untracked and .peek()
+//
+// Reading `.value` inside an effect or computed subscribes to that signal. Sometimes
+// you want the current value without subscribing. `.peek()` reads one signal that way;
+// `untracked(fn)` does it for everything `fn` reads.
+
+const watched = signal(0);
+const ignored = signal(0);
+effect(() => {
+  console.log("watched:", watched.value);
+  console.log("ignored via peek:", ignored.value);
+  console.log(
+    "ignored via untracked:",
+    untracked(() => ignored.value)
+  );
+});
+
+const WatchedButton = () => {
+  // Re-runs the effect, which logs the latest `ignored` too.
+  return <button onClick={() => watched.value++}>watched: {watched}</button>;
+};
+
+const IgnoredButton = () => {
+  // The number changes on screen, but the effect does NOT re-run: it never subscribed.
+  return <button onClick={() => ignored.value++}>ignored: {ignored}</button>;
+};
+
 export const Home = () => {
   return (
     <div>
@@ -206,6 +243,10 @@ export const Home = () => {
       <div>
         <NameUnbatched />
         <NameBatched />
+      </div>
+      <div>
+        <WatchedButton />
+        <IgnoredButton />
       </div>
     </div>
   );
